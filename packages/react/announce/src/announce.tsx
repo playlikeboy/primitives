@@ -215,6 +215,10 @@ function buildLiveRegionElement(
   return element;
 }
 
+function escapeSelectorValue(value: string) {
+  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
 function buildSelector({ type, relevant, role, atomic, id }: LiveRegionOptions) {
   return `[${getLiveRegionPartDataAttr(id)}]${[
     ['aria-live', type],
@@ -223,7 +227,7 @@ function buildSelector({ type, relevant, role, atomic, id }: LiveRegionOptions) 
     ['role', role],
   ]
     .filter(([, val]) => !!val)
-    .map(([attr, val]) => `[${attr}=${val}]`)
+    .map(([attr, val]) => `[${attr}="${escapeSelectorValue(String(val))}"]`)
     .join('')}`;
 }
 

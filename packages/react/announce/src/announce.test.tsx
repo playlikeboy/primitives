@@ -57,4 +57,25 @@ describe('Announce.Root', () => {
     fireEvent.click(announce);
     expect(onClick).toHaveBeenCalled();
   });
+
+  it('supports multiple space-separated values in aria-relevant', () => {
+    render(<Announce.Root aria-relevant="additions text">Saved</Announce.Root>);
+
+    const region = document.body.querySelector(
+      '[data-radix-announce-region][aria-relevant="additions text"]',
+    );
+    expect(region).not.toBeNull();
+    expect(region).toHaveTextContent('Saved');
+  });
+
+  it('escapes quotes and backslashes in aria-relevant selector values', () => {
+    render(<Announce.Root aria-relevant={'additions "text" \\' as any}>Saved</Announce.Root>);
+
+    const regions = document.body.querySelectorAll('[data-radix-announce-region]');
+    const matching = Array.from(regions).find(
+      (el) => el.getAttribute('aria-relevant') === 'additions "text" \\',
+    );
+    expect(matching).toBeDefined();
+    expect(matching).toHaveTextContent('Saved');
+  });
 });
